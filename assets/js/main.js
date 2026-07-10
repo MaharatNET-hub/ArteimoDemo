@@ -10,7 +10,66 @@ document.addEventListener("DOMContentLoaded", () => {
   initYear();
   initStickyBarSync();
   initLightbox();
+  initHeroSlider();
 });
+
+/* ---------------- Hero slider: auto-advance + deck-style tabs ---------------- */
+function initHeroSlider() {
+  const slider = document.querySelector(".hero-slider");
+  if (!slider) return;
+  const slides = Array.from(slider.querySelectorAll(".hero-slide"));
+  const tabs = Array.from(slider.querySelectorAll(".hero-tab"));
+  const counter = slider.querySelector(".hero-counter");
+  const total = slides.length;
+  const INTERVAL = 6000;
+  let current = Math.max(0, slides.findIndex((s) => s.classList.contains("active")));
+  if (current < 0) current = 0;
+  let timer = null;
+
+  function show(index) {
+    current = (index + total) % total;
+    slides.forEach((s, i) => s.classList.toggle("active", i === current));
+    tabs.forEach((t, i) => {
+      t.classList.toggle("active", i === current);
+      if (i === current) {
+        const bar = t.querySelector(".progress");
+        if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+      }
+    });
+    renderCounter();
+    const video = slides[current].querySelector("video");
+    if (video) { video.currentTime = 0; video.play().catch(() => {}); }
+  }
+
+  function renderCounter() {
+    if (!counter) return;
+    const text = String(current + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+    counter.textContent = document.documentElement.lang === "ar" ? toArabicDigits(text) : text;
+  }
+
+  document.addEventListener("arteimo:langchange", renderCounter);
+
+  function next() { show(current + 1); }
+
+  function start() {
+    stop();
+    timer = window.setInterval(next, INTERVAL);
+    slider.classList.remove("paused");
+  }
+  function stop() {
+    if (timer) window.clearInterval(timer);
+    timer = null;
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => { show(i); start(); });
+  });
+  slider.addEventListener("mouseenter", () => { stop(); slider.classList.add("paused"); });
+  slider.addEventListener("mouseleave", start);
+
+  show(current);
+  start();
+}
 
 /* ---------------- Gallery lightbox ---------------- */
 function initLightbox() {
@@ -59,6 +118,12 @@ function applyLang(lang) {
   });
 
   try { localStorage.setItem("arteimo-lang", lang); } catch (e) {}
+  document.dispatchEvent(new CustomEvent("arteimo:langchange", { detail: { lang } }));
+}
+
+function toArabicDigits(str) {
+  const map = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  return str.replace(/[0-9]/g, (d) => map[+d]);
 }
 
 function initLangToggle() {
