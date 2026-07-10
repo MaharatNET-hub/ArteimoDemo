@@ -158,8 +158,7 @@ section { padding: 96px 0; }
 @media (max-width: 600px) {
   .topbar .container { gap: 8px; }
   .topbar-links { gap: 10px; }
-  .topbar-links span,
-  .topbar-links a[href^="https://wa.me"] { display: none; }
+  .topbar-links span { display: none; }
 }
 .lang-toggle {
   display: inline-flex;
@@ -298,7 +297,10 @@ section { padding: 96px 0; }
 [dir="rtl"] .hero-slide .hero-media-overlay {
   background: linear-gradient(270deg, rgba(var(--cream-rgb), .97) 0%, rgba(var(--cream-rgb), .82) 42%, rgba(42,36,32,.22) 100%);
 }
-.hero-slide .container { position: relative; z-index: 2; }
+.hero-slide .container {
+  position: relative; z-index: 2;
+  margin-inline: max(24px, calc((100vw - var(--container)) / 2 - 60px)) auto;
+}
 .hero-slide .hero-content { padding: 40px 0 96px; }
 
 .hero-tabbar {
